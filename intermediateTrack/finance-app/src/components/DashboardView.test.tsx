@@ -131,5 +131,10 @@ describe('DashboardView', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('Symbol not found: INVALID');
     });
     expect(screen.getByTestId('summary-card-^STOXX50E')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'MSFT' }));
+    await waitFor(() => {
+      expect(screen.getByTestId('summary-card-MSFT')).toBeInTheDocument();
+    });
   });
 });
