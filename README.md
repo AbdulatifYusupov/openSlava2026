@@ -4,6 +4,6 @@
 
 ## Структура репозитория
 
-* `beginnerTrack/` — Confetti Welcome App (React, TypeScript, Vite)
-* `intermediateTrack/` — *(в процессе)*
+* `beginnerTrack/` — Confetti Welcome App (React, TypeScript, Vite) & Galaxium Travels (с правилами Bob в `.bob/rules/` и `.bob/rules-agent/`)
+* `intermediateTrack/` — Finance Dashboard (`finance-app`: React, TypeScript, Express Yahoo Finance proxy, Vitest + MSW)
 * `expertTrack/` — *(в процессе)*
