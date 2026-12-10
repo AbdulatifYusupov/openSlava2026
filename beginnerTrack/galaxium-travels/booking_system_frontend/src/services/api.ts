@@ -120,6 +120,38 @@ export const healthCheck = async (): Promise<{ status: string }> => {
   return response.data;
 };
 
+/**
+ * Formats a numeric amount as a Euro currency string (e.g. "€1,234.56").
+ * @param amount - The numeric price value to format.
+ * @returns The formatted currency string.
+ */
+export const formatPrice = (amount: number): string => {
+  return new Intl.NumberFormat('en-IE', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+};
+
+/**
+ * Formats an ISO date string as "DD MMM YYYY" (e.g. "10 Dec 2026").
+ * @param isoDate - The ISO-8601 date string to format.
+ * @returns The formatted date string.
+ */
+export const formatDate = (isoDate: string): string => {
+  const parsedDate = new Date(isoDate);
+  if (Number.isNaN(parsedDate.getTime())) {
+    return isoDate;
+  }
+
+  return parsedDate.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+};
+
 export default api;
 
 // Made with Bob
