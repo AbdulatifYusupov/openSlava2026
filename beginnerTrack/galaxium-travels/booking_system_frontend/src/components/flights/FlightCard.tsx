@@ -1,6 +1,6 @@
 import type { Flight } from '../../types';
 import { Card, Button } from '../common';
-import { Plane, Clock, DollarSign, Users } from 'lucide-react';
+import { Plane, Clock, DollarSign, Users, MapPin } from 'lucide-react';
 import { formatCurrency, formatDate, formatTime, calculateDuration } from '../../utils/formatters';
 import { motion } from 'framer-motion';
 
@@ -12,6 +12,7 @@ interface FlightCardProps {
 export const FlightCard = ({ flight, onBook }: FlightCardProps) => {
   const isLowSeats = flight.seats_available <= 2;
   const isSoldOut = flight.seats_available === 0;
+  const layovers = flight.layovers ?? [];
 
   return (
     <motion.div
@@ -70,13 +71,35 @@ export const FlightCard = ({ flight, onBook }: FlightCardProps) => {
             </span>
           </div>
 
+          {/* Layovers */}
+          <div className="flex items-start gap-2 text-star-white/70">
+            <MapPin size={16} className="mt-0.5 shrink-0 text-nebula-pink" />
+            <div className="text-sm">
+              {layovers.length === 0 ? (
+                <span>Direct flight (no layovers)</span>
+              ) : (
+                <span>
+                  {layovers.length} {layovers.length === 1 ? 'layover' : 'layovers'}:{' '}
+                  {layovers
+                    .map((stop) => `${stop.planet} (${stop.duration_minutes}m)`)
+                    .join(' • ')}
+                </span>
+              )}
+            </div>
+          </div>
+
           {/* Price */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <DollarSign size={16} className="text-alien-green" />
             <span className="text-2xl font-bold text-star-white">
               {formatCurrency(flight.price)}
             </span>
             <span className="text-sm text-star-white/60">per seat</span>
+            {layovers.length > 0 && (
+              <span className="text-xs px-2 py-0.5 rounded-full bg-cosmic-purple/20 text-cosmic-purple">
+                +{layovers.length * 10}% layover fee included
+              </span>
+            )}
           </div>
 
           {/* Seats Available */}

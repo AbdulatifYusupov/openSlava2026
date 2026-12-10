@@ -44,6 +44,18 @@ export const getFlights = async (): Promise<Flight[]> => {
   return response.data;
 };
 
+/**
+ * Get a single flight route by ID, including layover stops and adjusted price.
+ * @param flightId - The numeric flight identifier.
+ * @returns The matching flight route or an error response.
+ */
+export const getFlightRoute = async (
+  flightId: number
+): Promise<Flight | ErrorResponse> => {
+  const response = await api.get<Flight | ErrorResponse>(`/flights/${flightId}`);
+  return response.data;
+};
+
 // ==================== User Endpoints ====================
 
 /**

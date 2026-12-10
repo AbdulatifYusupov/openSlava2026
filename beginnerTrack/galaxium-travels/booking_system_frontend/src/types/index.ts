@@ -1,5 +1,10 @@
 // API Data Models matching backend schemas
 
+export interface LayoverStop {
+  planet: string;
+  duration_minutes: number;
+}
+
 export interface Flight {
   flight_id: number;
   origin: string;
@@ -8,7 +13,10 @@ export interface Flight {
   arrival_time: string;
   price: number;
   seats_available: number;
+  layovers?: LayoverStop[];
 }
+
+export type FlightRoute = Flight;
 
 export interface Booking {
   booking_id: number;

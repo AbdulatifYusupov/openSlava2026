@@ -33,6 +33,36 @@ class TestFlightService:
         assert len(result) == 1
         assert result[0].origin == "Earth"
         assert result[0].destination == "Mars"
+        assert result[0].layovers == []
+        assert result[0].price == 1000000
+
+    def test_list_flights_with_layovers_pricing(self, db_session):
+        """Test that each layover adds 10% to the base flight price."""
+        import json
+        f = Flight(
+            origin="Earth",
+            destination="Pluto",
+            departure_time="2099-01-10T06:00:00Z",
+            arrival_time="2099-01-11T06:00:00Z",
+            price=1000,
+            seats_available=2,
+            layovers=json.dumps([
+                {"planet": "Mars", "duration_minutes": 45},
+                {"planet": "Jupiter", "duration_minutes": 90},
+            ]),
+        )
+        db_session.add(f)
+        db_session.commit()
+
+        result = flight.list_flights(db_session)
+        assert len(result) == 1
+        assert len(result[0].layovers) == 2
+        assert result[0].layovers[0].planet == "Mars"
+        assert result[0].layovers[0].duration_minutes == 45
+        assert result[0].price == 1200
+
+        single = flight.get_flight_route(db_session, f.flight_id)
+        assert single.price == 1200
 
 
 class TestUserService:

@@ -19,10 +19,23 @@ mcp = FastMCP("Galaxium Booking System")
 @mcp.tool()
 def list_flights() -> list[FlightOut]:
     """List all available flights.
-    Returns a list of flights with origin, destination, times, price, and seats available."""
+    Returns a list of flights with origin, destination, times, price, layovers, and seats available."""
     db = SessionLocal()
     try:
         return flight.list_flights(db)
+    finally:
+        db.close()
+
+
+@mcp.tool()
+def get_flight_route(flight_id: int) -> FlightOut:
+    """Get details for a specific flight route by flight_id, including layover stops and adjusted price."""
+    db = SessionLocal()
+    try:
+        result = flight.get_flight_route(db, flight_id)
+        if isinstance(result, ErrorResponse):
+            raise Exception(result.details or result.error)
+        return result
     finally:
         db.close()
 
@@ -138,8 +151,14 @@ def health_check():
 
 @app.get("/flights", response_model=list[FlightOut], tags=["Flights"])
 def get_flights(db: Session = Depends(get_db)):
-    """List all available flights with origin, destination, times, price, and seats available."""
+    """List all available flights with origin, destination, times, price, layovers, and seats available."""
     return flight.list_flights(db)
+
+
+@app.get("/flights/{flight_id}", response_model=Union[FlightOut, ErrorResponse], tags=["Flights"])
+def get_flight_by_id(flight_id: int, db: Session = Depends(get_db)):
+    """Retrieve a single flight route by flight_id, including layover stops and adjusted price."""
+    return flight.get_flight_route(db, flight_id)
 
 
 @app.post("/book", response_model=Union[BookingOut, ErrorResponse], tags=["Bookings"])

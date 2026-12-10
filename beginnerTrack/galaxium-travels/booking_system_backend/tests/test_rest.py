@@ -34,6 +34,30 @@ class TestFlightsEndpoint:
         assert len(data) == 1
         assert data[0]["origin"] == "Earth"
         assert data[0]["destination"] == "Mars"
+        assert data[0]["layovers"] == []
+
+    def test_get_flight_route_with_layovers(self, client, db_session):
+        """Test getting a single flight route with layovers and 10% surcharge per stop."""
+        import json
+        f = Flight(
+            origin="Mars",
+            destination="Jupiter",
+            departure_time="2099-01-08T13:00:00Z",
+            arrival_time="2099-01-08T23:00:00Z",
+            price=2000,
+            seats_available=2,
+            layovers=json.dumps([{"planet": "Ceres", "duration_minutes": 45}]),
+        )
+        db_session.add(f)
+        db_session.commit()
+
+        response = client.get(f"/flights/{f.flight_id}")
+        assert response.status_code == 200
+        data = response.json()
+        assert data["price"] == 2200
+        assert len(data["layovers"]) == 1
+        assert data["layovers"][0]["planet"] == "Ceres"
+        assert data["layovers"][0]["duration_minutes"] == 45
 
 
 class TestRegisterEndpoint:

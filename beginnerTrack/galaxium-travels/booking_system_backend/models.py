@@ -18,6 +18,7 @@ class Flight(Base):
     arrival_time = Column(String, nullable=False)
     price = Column(Integer, nullable=False)
     seats_available = Column(Integer, nullable=False)
+    layovers = Column(String, nullable=False, default="[]")
 
 class Booking(Base):
     __tablename__ = 'bookings'

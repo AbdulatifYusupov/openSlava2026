@@ -1,5 +1,10 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from typing import Optional
+
+
+class LayoverStop(BaseModel):
+    planet: str
+    duration_minutes: int
 
 
 class FlightOut(BaseModel):
@@ -10,6 +15,7 @@ class FlightOut(BaseModel):
     arrival_time: str
     price: int
     seats_available: int
+    layovers: list[LayoverStop] = Field(default_factory=list)
 
     class Config:
         from_attributes = True
