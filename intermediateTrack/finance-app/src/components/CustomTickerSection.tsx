@@ -8,20 +8,22 @@ interface CustomTickerSectionProps {
   range: TimeRange;
 }
 
+const QUICK_TICKERS = ['AAPL', 'MSFT', '^GSPC'];
+
 export function CustomTickerSection({ range }: CustomTickerSectionProps) {
   const [symbolInput, setSymbolInput] = useState('');
   const [customQuote, setCustomQuote] = useState<NormalizedQuote | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmed = symbolInput.trim().toUpperCase();
+  const loadSymbol = async (rawSymbol: string) => {
+    const trimmed = rawSymbol.trim().toUpperCase();
     if (!trimmed) {
       setError('Please enter a ticker symbol (e.g. AAPL, MSFT, ^GSPC).');
       return;
     }
 
+    setSymbolInput(trimmed);
     setLoading(true);
     setError(null);
 
@@ -40,6 +42,11 @@ export function CustomTickerSection({ range }: CustomTickerSectionProps) {
     }
   };
 
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await loadSymbol(symbolInput);
+  };
+
   return (
     <section
       className="custom-ticker-section"
@@ -52,6 +59,19 @@ export function CustomTickerSection({ range }: CustomTickerSectionProps) {
             Enter a stock or index symbol (e.g., AAPL, MSFT, ^GSPC) to view its
             chart alongside the main dashboard.
           </p>
+          <div className="quick-tickers" aria-label="Quick ticker presets">
+            {QUICK_TICKERS.map((ticker) => (
+              <button
+                key={ticker}
+                type="button"
+                className="quick-ticker-btn"
+                disabled={loading}
+                onClick={() => void loadSymbol(ticker)}
+              >
+                {ticker}
+              </button>
+            ))}
+          </div>
         </div>
 
         <form className="ticker-form" onSubmit={handleSubmit}>
